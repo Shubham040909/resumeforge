@@ -2,6 +2,10 @@
   "name": "resume-builder",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -13,37 +17,33 @@
     "db:generate": "prisma generate"
   },
   "dependencies": {
-    "@auth/prisma-adapter": "^2.11.2",
-    "@hookform/resolvers": "^5.2.2",
-    "@prisma/client": "^7.8.0",
-    "@types/bcryptjs": "^2.4.6",
-    "bcryptjs": "^3.0.3",
+    "@auth/prisma-adapter": "^2.7.0",
+    "@hookform/resolvers": "^3.9.0",
+    "@prisma/client": "^6.0.0",
+    "bcryptjs": "^2.4.3",
     "clsx": "^2.1.1",
     "html2canvas": "^1.4.1",
-    "jspdf": "^4.2.1",
-    "lucide-react": "^1.14.0",
+    "jspdf": "^2.5.2",
+    "lucide-react": "^0.468.0",
     "next": "16.2.4",
-    "prisma": "^7.8.0",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "react-hook-form": "^7.74.0",
-    "tailwind-merge": "^3.5.0",
-    "zod": "^4.4.1",
-    "zustand": "^5.0.12"
+    "next-auth": "^5.0.0-beta.25",
+    "prisma": "^6.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.54.0",
+    "tailwind-merge": "^2.5.5",
+    "zod": "^3.24.0",
+    "zustand": "^5.0.2"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
     "eslint-config-next": "16.2.4",
-    "tailwindcss": "^4",
-    "typescript": "^5"
-  },
-  "overrides": {
-    "next": "16.2.4",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.0.0"
   }
 }
