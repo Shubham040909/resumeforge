@@ -5,56 +5,94 @@ import { Navbar } from "@/components/landing/Navbar";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Save, Copy, CheckCheck, Download } from "lucide-react";
+import { Save, Copy, CheckCheck, Download, FileEdit } from "lucide-react";
+
+const TEMPLATES = [
+  {
+    key: "standard",
+    label: "Standard",
+    generate: (d: FormData) => `Dear Hiring Manager,
+
+I am writing to express my strong interest in the ${d.jobTitle} position at ${d.company}. With my background in ${d.skills || "relevant fields"}, I am confident in my ability to make a meaningful contribution to your team.
+
+${d.summary ? `${d.summary}\n\n` : ""}Throughout my career, I have developed a strong foundation in ${d.skills || "key skills relevant to this role"}. I am particularly drawn to ${d.company} because of its commitment to excellence and innovation, and I am excited about the opportunity to bring my expertise to your organization.
+
+I would welcome the opportunity to discuss how my background aligns with the needs of your team. Thank you for considering my application.
+
+Sincerely,
+${d.name}`,
+  },
+  {
+    key: "enthusiastic",
+    label: "Enthusiastic",
+    generate: (d: FormData) => `Dear ${d.company} Team,
+
+I was thrilled to come across the ${d.jobTitle} opening at ${d.company} — this role feels tailor-made for where I am in my career and where I want to go.
+
+${d.summary || `I bring hands-on experience in ${d.skills || "this field"} and a passion for delivering results.`}
+
+What excites me most about ${d.company} is the chance to work with a team that values ${d.skills ? `expertise in ${d.skills}` : "quality and innovation"}. I thrive in fast-paced environments and love tackling complex problems with creative solutions.
+
+I would love to chat about how I can contribute to ${d.company}'s mission. Looking forward to connecting!
+
+Best,
+${d.name}`,
+  },
+  {
+    key: "concise",
+    label: "Concise",
+    generate: (d: FormData) => `Dear Hiring Manager,
+
+I'm applying for the ${d.jobTitle} role at ${d.company}.
+
+${d.summary || `I have experience in ${d.skills || "relevant areas"} and am ready to contribute from day one.`}
+
+My key strengths include ${d.skills || "problem-solving, communication, and technical expertise"}. I'm confident I can add immediate value to your team.
+
+Available for an interview at your convenience.
+
+Best regards,
+${d.name}`,
+  },
+];
+
+interface FormData {
+  name: string;
+  jobTitle: string;
+  company: string;
+  skills: string;
+  summary: string;
+}
 
 export default function CoverLetterPage() {
   const { data: session } = useSession();
-  const [form, setForm] = useState({
-    name: session?.user?.name || "",
+  const [form, setForm] = useState<FormData>({
+    name: (session?.user?.name) || "",
     jobTitle: "",
     company: "",
     skills: "",
     summary: "",
   });
+  const [selectedTemplate, setSelectedTemplate] = useState("standard");
   const [content, setContent] = useState("");
-  const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
 
-  const updateForm = (field: string, value: string) => {
+  const updateForm = (field: keyof FormData, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const generateLetter = async () => {
+  const generateLetter = () => {
     if (!form.jobTitle || !form.company) {
-      setError("Job title and company are required.");
+      setError("Job title and company name are required.");
       return;
     }
-    setGenerating(true);
     setError("");
-    try {
-      const res = await fetch("/api/ai/cover-letter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name || "Applicant",
-          jobTitle: form.jobTitle,
-          company: form.company,
-          skills: form.skills.split(",").map((s) => s.trim()).filter(Boolean),
-          summary: form.summary,
-          experience: [],
-        }),
-      });
-      if (!res.ok) throw new Error("Generation failed");
-      const data = await res.json();
-      setContent(data.content);
-    } catch {
-      setError("Failed to generate cover letter. Please try again.");
-    } finally {
-      setGenerating(false);
-    }
+    const tmpl = TEMPLATES.find((t) => t.key === selectedTemplate) || TEMPLATES[0];
+    const generated = tmpl.generate({ ...form, name: form.name || "Your Name" });
+    setContent(generated);
   };
 
   const saveLetter = async () => {
@@ -73,8 +111,6 @@ export default function CoverLetterPage() {
       });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
-    } catch {
-      // ignore
     } finally {
       setSaving(false);
     }
@@ -91,7 +127,7 @@ export default function CoverLetterPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `cover-letter-${form.company.toLowerCase().replace(/\s/g, "-")}.txt`;
+    a.download = `cover-letter-${form.company.toLowerCase().replace(/\s+/g, "-") || "draft"}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -103,7 +139,7 @@ export default function CoverLetterPage() {
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-gray-900">Cover Letter Builder</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Fill in the details and let AI write a personalized cover letter for you.
+            Fill in your details, pick a tone, and generate a ready-to-send cover letter.
           </p>
         </div>
 
@@ -137,12 +173,31 @@ export default function CoverLetterPage() {
                 onChange={(e) => updateForm("skills", e.target.value)}
               />
               <Textarea
-                label="Brief Summary of Your Experience"
+                label="Brief Summary (optional)"
                 placeholder="5 years of experience building full-stack web applications..."
                 value={form.summary}
-                rows={4}
+                rows={3}
                 onChange={(e) => updateForm("summary", e.target.value)}
               />
+
+              <div>
+                <p className="text-sm font-medium text-gray-700 mb-2">Tone / Style</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {TEMPLATES.map((t) => (
+                    <button
+                      key={t.key}
+                      onClick={() => setSelectedTemplate(t.key)}
+                      className={`px-3 py-2 rounded-lg border text-sm font-medium transition-all ${
+                        selectedTemplate === t.key
+                          ? "border-indigo-500 bg-indigo-50 text-indigo-700"
+                          : "border-gray-200 text-gray-600 hover:border-gray-300"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               {error && (
                 <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-sm text-red-600">
@@ -150,13 +205,9 @@ export default function CoverLetterPage() {
                 </div>
               )}
 
-              <Button
-                onClick={generateLetter}
-                loading={generating}
-                className="w-full gap-2"
-              >
-                {!generating && <Sparkles size={16} />}
-                Generate Cover Letter with AI
+              <Button onClick={generateLetter} className="w-full gap-2">
+                <FileEdit size={16} />
+                Generate Cover Letter
               </Button>
             </div>
           </div>
@@ -197,7 +248,7 @@ export default function CoverLetterPage() {
                 <div className="h-full min-h-[400px] flex items-center justify-center text-center px-8 py-16">
                   <div>
                     <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center mx-auto mb-4">
-                      <Sparkles size={24} className="text-indigo-400" />
+                      <FileEdit size={24} className="text-indigo-400" />
                     </div>
                     <p className="font-medium text-gray-700">Your cover letter will appear here</p>
                     <p className="text-sm text-gray-500 mt-1">Fill in the form and click Generate</p>
