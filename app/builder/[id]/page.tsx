@@ -33,7 +33,14 @@ export default function BuilderPage({ params }: { params: Promise<{ id: string }
 
   useEffect(() => {
     if (isNew) {
-      store.reset();
+      const draft = sessionStorage.getItem("resumeforge-draft");
+      if (draft) {
+        sessionStorage.removeItem("resumeforge-draft");
+        const { title, template, data } = JSON.parse(draft);
+        store.setFullResume({ id: undefined, title, template, data });
+      } else {
+        store.reset();
+      }
       return;
     }
     if (status === "authenticated") {

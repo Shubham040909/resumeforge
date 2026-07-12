@@ -17,6 +17,7 @@
     "db:generate": "prisma generate"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.110.0",
     "@auth/prisma-adapter": "^2.7.0",
     "@hookform/resolvers": "^3.9.0",
     "@prisma/client": "^6.0.0",
@@ -25,9 +26,12 @@
     "html2canvas": "^1.4.1",
     "jspdf": "^2.5.2",
     "lucide-react": "^0.468.0",
+    "mammoth": "^1.12.0",
     "next": "16.2.4",
     "next-auth": "^5.0.0-beta.25",
+    "pdf-parse": "^2.4.5",
     "prisma": "^6.0.0",
+    "razorpay": "^2.9.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.54.0",
@@ -43,7 +47,7 @@
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "16.2.4",
-    "tailwindcss": "^4.0.0",
+       "tailwindcss": "^4.0.0",
     "typescript": "^5.0.0"
   }
 }

@@ -5,6 +5,18 @@ import { ClassicTemplate } from "./templates/ClassicTemplate";
 import { MinimalTemplate } from "./templates/MinimalTemplate";
 import { CreativeTemplate } from "./templates/CreativeTemplate";
 import { ExecutiveTemplate } from "./templates/ExecutiveTemplate";
+import { PremiumSidebarTemplate } from "./templates/PremiumSidebarTemplate";
+import { PremiumTimelineTemplate } from "./templates/PremiumTimelineTemplate";
+import { CreativeGradientTemplate } from "./templates/CreativeGradientTemplate";
+import { CrimsonPanelTemplate } from "./templates/CrimsonPanelTemplate";
+import { DiagonalSplitTemplate } from "./templates/DiagonalSplitTemplate";
+import { ExecutiveGoldTemplate } from "./templates/ExecutiveGoldTemplate";
+import { HeaderBannerTemplate } from "./templates/HeaderBannerTemplate";
+import { CleanMinimalTemplate } from "./templates/CleanMinimalTemplate";
+import { OceanPanelTemplate } from "./templates/OceanPanelTemplate";
+import { SwissTemplate } from "./templates/SwissTemplate";
+import { CareerTimelineTemplate } from "./templates/CareerTimelineTemplate";
+import { PreviewWatermark } from "./PreviewWatermark";
 import { ResumeTemplate, ResumeData } from "@/types/resume";
 
 interface Props {
@@ -27,10 +39,11 @@ export function ResumePreview({ previewId = "resume-preview", scale = 0.6 }: Pro
       >
         <div
           id={previewId}
-          className="w-[816px] min-h-[1056px] shadow-2xl mx-auto"
+          className="relative w-[816px] min-h-[1056px] shadow-2xl mx-auto overflow-hidden"
           style={{ background: "white" }}
         >
           <TemplateRenderer template={template} data={data} />
+          <PreviewWatermark />
         </div>
       </div>
     </div>
@@ -49,6 +62,28 @@ export function TemplateRenderer({ template, data }: { template: ResumeTemplate;
       return <CreativeTemplate data={data} />;
     case "executive":
       return <ExecutiveTemplate data={data} />;
+    case "premium-sidebar":
+      return <PremiumSidebarTemplate data={data} />;
+    case "premium-timeline":
+      return <PremiumTimelineTemplate data={data} />;
+    case "creative-gradient":
+      return <CreativeGradientTemplate data={data} />;
+    case "crimson-panel":
+      return <CrimsonPanelTemplate data={data} />;
+    case "diagonal-split":
+      return <DiagonalSplitTemplate data={data} />;
+    case "executive-gold":
+      return <ExecutiveGoldTemplate data={data} />;
+    case "header-banner":
+      return <HeaderBannerTemplate data={data} />;
+    case "clean-minimal":
+      return <CleanMinimalTemplate data={data} />;
+    case "ocean-panel":
+      return <OceanPanelTemplate data={data} />;
+    case "swiss":
+      return <SwissTemplate data={data} />;
+    case "career-timeline":
+      return <CareerTimelineTemplate data={data} />;
     default:
       return <ModernTemplate data={data} />;
   }

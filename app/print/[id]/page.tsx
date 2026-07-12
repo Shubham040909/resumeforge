@@ -1,7 +1,8 @@
 "use client";
 import { use, useEffect, useState } from "react";
 import { TemplateRenderer } from "@/components/builder/ResumePreview";
-import { ResumeTemplate, ResumeData, DEFAULT_RESUME_DATA } from "@/types/resume";
+import { ResumeTemplate, ResumeData } from "@/types/resume";
+import { PricingModal } from "@/components/billing/PricingModal";
 
 interface PrintData {
   template: ResumeTemplate;
@@ -12,21 +13,52 @@ interface PrintData {
 export default function PrintPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [printData, setPrintData] = useState<PrintData | null>(null);
+  const [needsPayment, setNeedsPayment] = useState(false);
+  const [notFound, setNotFound] = useState(false);
+
+  const loadPrintData = async () => {
+    const res = await fetch(`/api/resumes/${id}/print-data`);
+    if (res.status === 402) {
+      setNeedsPayment(true);
+      return;
+    }
+    if (!res.ok) {
+      setNotFound(true);
+      return;
+    }
+    setNeedsPayment(false);
+    setPrintData(await res.json());
+  };
 
   useEffect(() => {
-    const stored = sessionStorage.getItem(`print-${id}`);
-    if (stored) {
-      setPrintData(JSON.parse(stored));
-    }
+    loadPrintData();
   }, [id]);
 
   useEffect(() => {
     if (printData) {
-      // Small delay so the DOM is ready
       const timer = setTimeout(() => window.print(), 500);
       return () => clearTimeout(timer);
     }
   }, [printData]);
+
+  if (notFound) {
+    return (
+      <div className="flex items-center justify-center h-screen text-gray-500">
+        Resume not found.
+      </div>
+    );
+  }
+
+  if (needsPayment) {
+    return (
+      <PricingModal
+        open
+        onClose={() => window.close()}
+        resumeId={id}
+        onEntitled={loadPrintData}
+      />
+    );
+  }
 
   if (!printData) {
     return (

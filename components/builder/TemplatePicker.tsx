@@ -9,6 +9,17 @@ const TEMPLATES: { id: ResumeTemplate; label: string; colors: string[] }[] = [
   { id: "minimal", label: "Minimal", colors: ["#ffffff", "#6b7280", "#f3f4f6"] },
   { id: "creative", label: "Creative", colors: ["#1e293b", "#f59e0b", "#fef3c7"] },
   { id: "executive", label: "Executive", colors: ["#d97706", "#ffffff", "#92400e"] },
+  { id: "premium-sidebar", label: "Sidebar", colors: ["#111827", "#a855f7", "#f5f3ff"] },
+  { id: "premium-timeline", label: "Timeline", colors: ["#0f172a", "#059669", "#ecfdf5"] },
+  { id: "creative-gradient", label: "Gradient", colors: ["#6d28d9", "#db2777", "#fdf4ff"] },
+  { id: "crimson-panel", label: "Crimson Panel", colors: ["#b23b3d", "#ef8687", "#ffffff"] },
+  { id: "diagonal-split", label: "Diagonal Split", colors: ["#3b0764", "#8b5cf6", "#ffffff"] },
+  { id: "executive-gold", label: "Executive Gold", colors: ["#16222e", "#b48b3c", "#fdfcfa"] },
+  { id: "header-banner", label: "Header Banner", colors: ["#0f172a", "#92400e", "#ffffff"] },
+  { id: "clean-minimal", label: "Clean", colors: ["#111827", "#0d9488", "#ffffff"] },
+  { id: "ocean-panel", label: "Ocean", colors: ["#0c4a5e", "#0f7490", "#ffffff"] },
+  { id: "swiss", label: "Swiss", colors: ["#111827", "#e11d48", "#ffffff"] },
+  { id: "career-timeline", label: "Career Timeline", colors: ["#1e3a2f", "#b45309", "#f5f4f0"] },
 ];
 
 export function TemplatePicker() {

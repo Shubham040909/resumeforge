@@ -47,7 +47,23 @@ export interface ResumeData {
   summary: string;
 }
 
-export type ResumeTemplate = "modern" | "classic" | "minimal" | "creative" | "executive";
+export type ResumeTemplate =
+  | "modern"
+  | "classic"
+  | "minimal"
+  | "creative"
+  | "executive"
+  | "premium-sidebar"
+  | "premium-timeline"
+  | "creative-gradient"
+  | "crimson-panel"
+  | "diagonal-split"
+  | "executive-gold"
+  | "header-banner"
+  | "clean-minimal"
+  | "ocean-panel"
+  | "swiss"
+  | "career-timeline";
 
 export interface ResumeState {
   id?: string;

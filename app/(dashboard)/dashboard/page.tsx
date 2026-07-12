@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Navbar } from "@/components/landing/Navbar";
 import { Button } from "@/components/ui/button";
+import { ImportResumeButton } from "@/components/dashboard/ImportResumeButton";
 import { Plus, FileText, Trash2, Edit, Clock, ArrowRight, FileEdit } from "lucide-react";
 
 interface Resume {
@@ -84,6 +85,7 @@ export default function DashboardPage() {
               </div>
             </Link>
           ))}
+          <ImportResumeButton />
         </div>
 
         {/* Resumes */}
