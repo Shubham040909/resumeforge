@@ -16,6 +16,8 @@ import { CleanMinimalTemplate } from "./templates/CleanMinimalTemplate";
 import { OceanPanelTemplate } from "./templates/OceanPanelTemplate";
 import { SwissTemplate } from "./templates/SwissTemplate";
 import { CareerTimelineTemplate } from "./templates/CareerTimelineTemplate";
+import { PhotoModernTemplate } from "./templates/PhotoModernTemplate";
+import { PhotoExecutiveTemplate } from "./templates/PhotoExecutiveTemplate";
 import { PreviewWatermark } from "./PreviewWatermark";
 import { ResumeTemplate, ResumeData } from "@/types/resume";
 
@@ -84,6 +86,10 @@ export function TemplateRenderer({ template, data }: { template: ResumeTemplate;
       return <SwissTemplate data={data} />;
     case "career-timeline":
       return <CareerTimelineTemplate data={data} />;
+    case "photo-modern":
+      return <PhotoModernTemplate data={data} />;
+    case "photo-executive":
+      return <PhotoExecutiveTemplate data={data} />;
     default:
       return <ModernTemplate data={data} />;
   }

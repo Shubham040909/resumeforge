@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Navbar } from "@/components/landing/Navbar";
 import { Button } from "@/components/ui/button";
 import { ImportResumeButton } from "@/components/dashboard/ImportResumeButton";
+import { ResumeThumbnail } from "@/components/builder/ResumeThumbnail";
+import { ResumeTemplate, ResumeData, DEFAULT_RESUME_DATA } from "@/types/resume";
 import { Plus, FileText, Trash2, Edit, Clock, ArrowRight, FileEdit } from "lucide-react";
 
 interface Resume {
@@ -13,6 +15,7 @@ interface Resume {
   title: string;
   template: string;
   updatedAt: string;
+  data?: ResumeData;
 }
 
 export default function DashboardPage() {
@@ -112,15 +115,13 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {resumes.map((resume) => (
                 <div key={resume.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-md transition-shadow group">
-                  <div className="h-36 bg-gradient-to-br from-indigo-50 to-purple-50 flex items-center justify-center">
-                    <div className="w-20 h-28 bg-white rounded shadow-sm border border-gray-100 p-2 space-y-1.5">
-                      <div className="h-1.5 bg-indigo-200 rounded w-4/5" />
-                      <div className="h-1 bg-gray-100 rounded w-full" />
-                      <div className="h-1 bg-gray-100 rounded w-3/4" />
-                      <div className="h-px bg-gray-100 my-0.5" />
-                      <div className="h-1 bg-gray-100 rounded w-full" />
-                      <div className="h-1 bg-gray-100 rounded w-5/6" />
-                    </div>
+                  <div className="h-36 bg-gradient-to-br from-indigo-50 to-purple-50 flex items-center justify-center overflow-hidden">
+                    <ResumeThumbnail
+                      template={(resume.template as ResumeTemplate) || "modern"}
+                      data={resume.data || DEFAULT_RESUME_DATA}
+                      height={130}
+                      className="rounded shadow-sm ring-1 ring-black/5 bg-white"
+                    />
                   </div>
                   <div className="p-4">
                     <p className="font-semibold text-sm text-gray-900 truncate">{resume.title}</p>

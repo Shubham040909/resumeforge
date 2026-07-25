@@ -11,7 +11,7 @@ export async function GET() {
   const resumes = await prisma.resume.findMany({
     where: { userId: session.user.id },
     orderBy: { updatedAt: "desc" },
-    select: { id: true, title: true, template: true, updatedAt: true, createdAt: true },
+    select: { id: true, title: true, template: true, updatedAt: true, createdAt: true, data: true },
   });
 
   return NextResponse.json(resumes);

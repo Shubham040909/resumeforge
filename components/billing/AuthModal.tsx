@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { signIn } from "next-auth/react";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -19,8 +20,10 @@ export function AuthModal({ open, onClose, onAuthenticated, onGoogleSignIn }: Pr
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,9 +65,9 @@ export function AuthModal({ open, onClose, onAuthenticated, onGoogleSignIn }: Pr
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-2xl max-w-sm w-full p-6 relative shadow-xl">
+      <div className="bg-white rounded-2xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-xl">
         <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
           <X size={20} />
         </button>
@@ -151,6 +154,7 @@ export function AuthModal({ open, onClose, onAuthenticated, onGoogleSignIn }: Pr
           )}
         </p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

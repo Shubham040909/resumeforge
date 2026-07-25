@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { parseResumeFromText } from "@/lib/anthropic";
+import { parseResumeFromText, ResumeParseError } from "@/lib/anthropic";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -44,6 +44,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ data });
   } catch (err) {
     console.error("[import] AI extraction failed:", err);
+    if (err instanceof ResumeParseError) {
+      if (err.code === "auth") {
+        return NextResponse.json(
+          { error: "Resume import isn't configured correctly (invalid API key). Please contact support." },
+          { status: 500 }
+        );
+      }
+      if (err.code === "rate_limit") {
+        return NextResponse.json(
+          { error: "Too many imports right now — please try again in a minute." },
+          { status: 429 }
+        );
+      }
+    }
     return NextResponse.json({ error: "Could not extract resume details. Please try again." }, { status: 500 });
   }
 }

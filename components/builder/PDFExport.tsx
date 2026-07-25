@@ -23,7 +23,13 @@ export function PDFExport({ filename = "resume" }: Props) {
   const [showPricing, setShowPricing] = useState(false);
   const [entitled, setEntitled] = useState(false);
   const [toast, setToast] = useState("");
+  const [toastType, setToastType] = useState<"success" | "error">("success");
   const resumedRef = useRef(false);
+
+  const showToast = (message: string, type: "success" | "error" = "success") => {
+    setToastType(type);
+    setToast(message);
+  };
 
   useEffect(() => {
     if (status !== "authenticated") {
@@ -55,7 +61,7 @@ export function PDFExport({ filename = "resume" }: Props) {
   const openPrintTab = (resumeId: string) => {
     const printWindow = window.open(`/print/${resumeId}`, "_blank");
     if (!printWindow) {
-      alert("Please allow popups to download the PDF.");
+      showToast("Please allow popups to download the PDF.", "error");
     }
   };
 
@@ -83,7 +89,7 @@ export function PDFExport({ filename = "resume" }: Props) {
 
       const resumeId = await ensureSaved();
       if (!resumeId) {
-        alert("Something went wrong saving your resume. Please try again.");
+        showToast("Something went wrong saving your resume. Please try again.", "error");
         return;
       }
 
@@ -133,12 +139,12 @@ export function PDFExport({ filename = "resume" }: Props) {
             setShowPricing(false);
             setEntitled(true);
             openPrintTab(id);
-            setToast("Payment successful! Your download is starting.");
+            showToast("Payment successful! Your download is starting.", "success");
           }}
         />
       )}
 
-      {toast && <Toast message={toast} />}
+      {toast && <Toast message={toast} type={toastType} />}
     </>
   );
 }

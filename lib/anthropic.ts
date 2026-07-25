@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { ResumeData } from "@/types/resume";
+import { ResumeData, DEFAULT_SECTION_ORDER } from "@/types/resume";
 import { generateId } from "@/lib/utils";
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? "" });
@@ -67,23 +67,46 @@ const RESUME_TOOL: Anthropic.Tool = {
   },
 };
 
+/** Thrown by parseResumeFromText with a `code` the API route can branch on for a specific user-facing message. */
+export class ResumeParseError extends Error {
+  code: "auth" | "rate_limit" | "server" | "unknown";
+  constructor(code: ResumeParseError["code"], message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
 export async function parseResumeFromText(text: string): Promise<ResumeData> {
-  const message = await client.messages.create({
-    model: "claude-sonnet-4-5",
-    max_tokens: 4096,
-    tools: [RESUME_TOOL],
-    tool_choice: { type: "tool", name: "extract_resume" },
-    messages: [
-      {
-        role: "user",
-        content: `Extract structured resume data from the following resume text. If a field isn't present, use an empty string. Dates should be in YYYY-MM format when possible.\n\n${text}`,
-      },
-    ],
-  });
+  let message;
+  try {
+    message = await client.messages.create({
+      model: "claude-opus-4-8",
+      max_tokens: 4096,
+      tools: [RESUME_TOOL],
+      tool_choice: { type: "tool", name: "extract_resume" },
+      messages: [
+        {
+          role: "user",
+          content: `Extract structured resume data from the following resume text. If a field isn't present, use an empty string. Dates should be in YYYY-MM format when possible.\n\n${text}`,
+        },
+      ],
+    });
+  } catch (err) {
+    if (err instanceof Anthropic.AuthenticationError) {
+      throw new ResumeParseError("auth", `Anthropic API authentication failed: ${err.message}`);
+    }
+    if (err instanceof Anthropic.RateLimitError) {
+      throw new ResumeParseError("rate_limit", `Anthropic API rate limited: ${err.message}`);
+    }
+    if (err instanceof Anthropic.APIError) {
+      throw new ResumeParseError("server", `Anthropic API error (${err.status}): ${err.message}`);
+    }
+    throw new ResumeParseError("unknown", err instanceof Error ? err.message : String(err));
+  }
 
   const toolUse = message.content.find((block) => block.type === "tool_use");
   if (!toolUse || toolUse.type !== "tool_use") {
-    throw new Error("Failed to parse resume");
+    throw new ResumeParseError("unknown", "Model did not return the expected tool call");
   }
 
   const extracted = toolUse.input as {
@@ -109,6 +132,7 @@ export async function parseResumeFromText(text: string): Promise<ResumeData> {
     workExperience: (extracted.workExperience ?? []).map((exp) => ({ ...exp, id: generateId() })),
     education: (extracted.education ?? []).map((edu) => ({ ...edu, id: generateId() })),
     skills: (extracted.skills ?? []).map((name) => ({ id: generateId(), name })),
+    sectionOrder: DEFAULT_SECTION_ORDER,
   };
 }
 

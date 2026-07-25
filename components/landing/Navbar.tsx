@@ -32,8 +32,8 @@ export function Navbar() {
           </Link>
 
           <div className="hidden md:flex items-center gap-6 text-sm">
-            <Link href="#templates" className="text-gray-600 hover:text-gray-900 transition-colors">Templates</Link>
-            <Link href="#features" className="text-gray-600 hover:text-gray-900 transition-colors">Features</Link>
+            <Link href="/templates" className="text-gray-600 hover:text-gray-900 transition-colors">Templates</Link>
+            <Link href="/#features" className="text-gray-600 hover:text-gray-900 transition-colors">Features</Link>
             <Link href="/cover-letter" className="text-gray-600 hover:text-gray-900 transition-colors">Cover Letter</Link>
           </div>
 

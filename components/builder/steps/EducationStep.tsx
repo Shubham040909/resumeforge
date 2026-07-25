@@ -99,8 +99,8 @@ export function EducationStep() {
                     onChange={(e) => updateEducation(edu.id, "field", e.target.value)}
                   />
                   <Input
-                    label="GPA"
-                    placeholder="3.8"
+                    label="Grade (GPA / CGPA / %)"
+                    placeholder="8.7 CGPA, 3.8 GPA, or 85%"
                     value={edu.gpa || ""}
                     onChange={(e) => updateEducation(edu.id, "gpa", e.target.value)}
                   />

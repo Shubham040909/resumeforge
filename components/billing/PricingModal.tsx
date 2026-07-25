@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
 import { Check, X, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,8 +39,10 @@ export function PricingModal({ open, onClose, resumeId, onEntitled }: Props) {
   const [loadingOneTime, setLoadingOneTime] = useState(false);
   const [loadingSub, setLoadingSub] = useState(false);
   const [error, setError] = useState("");
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   const prefill = {
     name: session?.user?.name ?? "",
@@ -148,9 +151,9 @@ export function PricingModal({ open, onClose, resumeId, onEntitled }: Props) {
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-2xl max-w-2xl w-full p-6 relative shadow-xl">
+      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-xl">
         <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
           <X size={20} />
         </button>
@@ -233,6 +236,7 @@ export function PricingModal({ open, onClose, resumeId, onEntitled }: Props) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

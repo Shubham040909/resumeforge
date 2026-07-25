@@ -1,18 +1,17 @@
 import Link from "next/link";
 import { Navbar } from "@/components/landing/Navbar";
 import { Button } from "@/components/ui/button";
+import { ResumeThumbnail } from "@/components/builder/ResumeThumbnail";
+import { TEMPLATES, SAMPLE_RESUME_DATA } from "@/lib/templates";
 import {
   FileText, Sparkles, Download, Zap, Shield, Star,
   CheckCircle, ArrowRight, Users, Trophy
 } from "lucide-react";
 
-const TEMPLATES = [
-  { name: "Modern", color: "from-indigo-500 to-purple-600", desc: "Clean, contemporary design" },
-  { name: "Classic", color: "from-gray-700 to-gray-900", desc: "Timeless professional style" },
-  { name: "Minimal", color: "from-slate-400 to-slate-600", desc: "Simple and elegant" },
-  { name: "Creative", color: "from-amber-500 to-orange-600", desc: "Stand out from the crowd" },
-  { name: "Executive", color: "from-yellow-600 to-amber-700", desc: "Senior leadership focused" },
-];
+const FEATURED_TEMPLATE_IDS = ["modern", "photo-executive", "premium-sidebar", "executive-gold", "photo-modern"];
+const FEATURED_TEMPLATES = FEATURED_TEMPLATE_IDS
+  .map((id) => TEMPLATES.find((t) => t.id === id))
+  .filter((t): t is (typeof TEMPLATES)[number] => Boolean(t));
 
 const FEATURES = [
   {
@@ -42,8 +41,8 @@ const FEATURES = [
   },
   {
     icon: Trophy,
-    title: "5 Pro Templates",
-    desc: "Switch between Modern, Classic, Minimal, Creative, and Executive styles.",
+    title: `${TEMPLATES.length} Pro Templates`,
+    desc: "From minimal and classic to photo-forward executive designs — switch anytime.",
   },
 ];
 
@@ -160,35 +159,41 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">
-              5 professionally designed templates
+              {TEMPLATES.length} professionally designed templates
             </h2>
             <p className="mt-3 text-lg text-gray-500">
-              Each template is crafted to impress — switch between them instantly.
+              Each template is crafted to impress — switch between them instantly, including photo-ready designs.
             </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {TEMPLATES.map((t) => (
-              <Link key={t.name} href="/builder/new" className="group">
-                <div className="rounded-xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-all hover:-translate-y-1 cursor-pointer">
-                  <div className={`h-40 bg-gradient-to-br ${t.color} p-4`}>
-                    <div className="bg-white/10 rounded p-2 h-full space-y-1.5">
-                      <div className="h-1.5 bg-white/60 rounded w-3/4" />
-                      <div className="h-1 bg-white/40 rounded w-full" />
-                      <div className="h-1 bg-white/40 rounded w-5/6" />
-                      <div className="h-px bg-white/30 my-1" />
-                      <div className="h-1 bg-white/30 rounded w-1/2" />
-                      <div className="h-1 bg-white/25 rounded w-full" />
-                      <div className="h-1 bg-white/25 rounded w-4/5" />
-                    </div>
+            {FEATURED_TEMPLATES.map((t) => (
+              <Link key={t.id} href="/templates" className="group">
+                <div className="rounded-xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-all hover:-translate-y-1 cursor-pointer bg-gray-50">
+                  <div className="flex justify-center bg-gray-100 py-3">
+                    <ResumeThumbnail
+                      template={t.id}
+                      data={SAMPLE_RESUME_DATA}
+                      height={160}
+                      className="rounded shadow-sm ring-1 ring-black/5 bg-white"
+                    />
                   </div>
                   <div className="p-3 bg-white">
-                    <p className="font-semibold text-gray-900 text-sm">{t.name}</p>
-                    <p className="text-xs text-gray-500">{t.desc}</p>
+                    <p className="font-semibold text-gray-900 text-sm">{t.label}</p>
+                    <p className="text-xs text-gray-500 line-clamp-1">{t.description}</p>
                   </div>
                 </div>
               </Link>
             ))}
+          </div>
+
+          <div className="text-center mt-10">
+            <Link href="/templates">
+              <Button variant="outline" size="lg" className="gap-2">
+                View all {TEMPLATES.length} templates
+                <ArrowRight size={16} />
+              </Button>
+            </Link>
           </div>
         </div>
       </section>

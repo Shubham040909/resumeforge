@@ -94,7 +94,7 @@ export function WorkExperienceStep() {
                   />
                   <Input
                     label="Location"
-                    placeholder="San Francisco, CA"
+                    placeholder="Bengaluru, Karnataka"
                     value={exp.location || ""}
                     onChange={(e) => updateExperience(exp.id, "location", e.target.value)}
                   />
